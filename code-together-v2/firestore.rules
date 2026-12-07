@@ -1,0 +1,21 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function student() {
+      return request.auth != null && request.auth.uid == 'odE9jTXLtbOIVMAYWCQawoXDZpB2';
+    }
+    function mentor() {
+      return request.auth != null && request.auth.uid == 'hWJFNPX5GTV20TRxM47Udpa4H7Y2';
+    }
+    match /workspaces/december-2026/data/progress {
+      allow get: if student() || mentor();
+      allow create, update: if student() &&
+        request.resource.data.keys().hasOnly(['tasks','solved','journal','activity']);
+    }
+    match /workspaces/december-2026/data/guidance {
+      allow get: if student() || mentor();
+      allow create, update: if mentor() &&
+        request.resource.data.keys().hasOnly(['mentor']);
+    }
+  }
+}
